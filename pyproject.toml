@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "csv-mcp-server"
+version = "0.1.0"
+description = "MCP server for querying CSV files with natural language questions"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.27.0",
+    "polars>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+]

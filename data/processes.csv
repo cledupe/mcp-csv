@@ -1,0 +1,6 @@
+processo,responsavel,prazo,descricao,status
+Aprovacao de despesas,Gerente financeiro,5 dias uteis,"Despesas acima de R$ 5.000 requerem aprovacao do gerente financeiro",ativo
+Solicitacao de ferias,RH,15 dias uteis,"Colaborador deve solicitar ferias com antecedencia minima de 15 dias",ativo
+Relatorio mensal,Diretoria,ultimo dia do mes,"Consolidacao de metricas operacionais e financeiras do mes",ativo
+Onboarding de novos colaboradores,RH e TI,primeira semana,"Processo de integracao incluindo acesso a sistemas e treinamentos",ativo
+Aquisicao de equipamentos,Compras e TI,10 dias uteis,"Solicitacao e aprovacao de novos equipamentos para colaboradores",inativo

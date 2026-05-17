@@ -1,0 +1,9 @@
+services:
+  csv-mcp:
+    build: .
+    volumes:
+      - ./data:/data:ro
+    environment:
+      - CSV_DIR=/data
+    stdin_open: true
+    tty: true

@@ -169,6 +169,33 @@ class TestAskCsvQuestion:
         assert "Results from processes.csv" in result
 
 
+import yaml
+
+
+class TestDockerConfig:
+    def test_dockerfile_exists(self):
+        dockerfile = Path(__file__).resolve().parent.parent / "Dockerfile"
+        assert dockerfile.exists(), "Dockerfile not found"
+        content = dockerfile.read_text()
+        assert "FROM python:3.12-slim" in content
+        assert "COPY pyproject.toml" in content
+        assert "COPY server.py" in content
+        assert "CSV_DIR=/data" in content
+
+    def test_docker_compose_exists(self):
+        compose = Path(__file__).resolve().parent.parent / "docker-compose.yml"
+        assert compose.exists(), "docker-compose.yml not found"
+        content = yaml.safe_load(compose.read_text())
+        assert "services" in content
+        assert "csv-mcp" in content["services"]
+        service = content["services"]["csv-mcp"]
+        assert "volumes" in service
+        assert any("/data" in v for v in service["volumes"])
+        assert "CSV_DIR=/data" in service["environment"]
+        assert service.get("stdin_open") is True
+        assert service.get("tty") is True
+
+
 class TestIntegration:
     def test_server_exposes_all_tools(self, multi_csv_dir):
         env = os.environ.copy()

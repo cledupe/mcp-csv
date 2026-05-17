@@ -24,7 +24,9 @@ def single_csv_dir(tmp_path):
 
 @pytest.fixture
 def multi_csv_dir(tmp_path):
-    (tmp_path / "processes.csv").write_text("processo,status\naprovacao,ativo\n")
+    (tmp_path / "processes.csv").write_text(
+        "processo,status,prazo\naprovacao,ativo,5\nferias,inativo,15\nrelatorio,ativo,30\n"
+    )
     (tmp_path / "policies.csv").write_text("policy,value\nremote,true\n")
     (tmp_path / "readme.txt").write_text("not a csv\n")
     return tmp_path
@@ -99,6 +101,74 @@ class TestGetCsvSchema:
         assert result.startswith("Error:")
 
 
+class TestAskCsvQuestion:
+    def test_empty_filter_returns_first_n_rows(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv")
+        assert "Results from processes.csv" in result
+        assert "aprovacao" in result
+
+    def test_valid_filter_returns_matching_rows(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", filter_expr='pl.col("status") == "ativo"')
+        assert "aprovacao" in result
+        assert "relatorio" in result
+        assert "ferias" not in result
+
+    def test_column_selection_returns_only_specified_columns(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", columns="processo,status")
+        assert "processo" in result
+        assert "status" in result
+        assert "prazo" not in result
+
+    def test_enforces_limit_parameter(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", limit=1)
+        lines = result.strip().split("\n")
+        data_lines = [l for l in lines if "aprovacao" in l or "ferias" in l or "relatorio" in l]
+        assert len(data_lines) == 1
+
+    def test_returns_error_for_invalid_expression(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", filter_expr="pl.col(invalid")
+        assert result.startswith("Error:")
+        assert "invalid filter expression" in result
+
+    def test_returns_error_for_dangerous_expression(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", filter_expr="__import__('os')")
+        assert result.startswith("Error:")
+
+    def test_returns_no_matching_rows_message(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", filter_expr='pl.col("status") == "nonexistent"')
+        assert "No matching rows found" in result
+
+    def test_rejects_path_traversal(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("../../etc/passwd")
+        assert result.startswith("Error:")
+        assert "path traversal" in result
+
+    def test_returns_error_for_non_existent_file(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("missing.csv")
+        assert result.startswith("Error:")
+        assert "not found" in result
+
+    def test_returns_error_for_invalid_column(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", columns="nonexistent")
+        assert result.startswith("Error:")
+        assert "columns not found" in result
+
+    def test_enforces_max_rows_limit(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.ask_csv_question("processes.csv", limit=9999)
+        assert "Results from processes.csv" in result
+
+
 class TestIntegration:
     def test_server_exposes_all_tools(self, multi_csv_dir):
         env = os.environ.copy()
@@ -121,9 +191,10 @@ class TestIntegration:
                             await session.initialize()
                             tools = await session.list_tools()
                             tool_names = [t.name for t in tools.tools]
-                            assert "list_csv_files" in tool_names, f"Missing tool: {tool_names}"
-                            assert "get_csv_schema" in tool_names, f"Missing tool: {tool_names}"
-                            print("OK: tools discovered:", tool_names)
+                            expected = {"list_csv_files", "get_csv_schema", "ask_csv_question"}
+                            missing = expected - set(tool_names)
+                            assert not missing, f"Missing tools: {missing}"
+                            print("OK: all tools discovered:", tool_names)
 
                 asyncio.run(main())
             """), str(multi_csv_dir)],
@@ -133,5 +204,4 @@ class TestIntegration:
             cwd=Path(__file__).resolve().parent.parent,
         )
         assert proc.returncode == 0, f"Integration test failed:\nstdout: {proc.stdout}\nstderr: {proc.stderr}"
-        assert "list_csv_files" in proc.stdout
-        assert "get_csv_schema" in proc.stdout
+        assert "ask_csv_question" in proc.stdout

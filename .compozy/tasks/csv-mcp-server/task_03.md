@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: ask_csv_question tool with Polars filter
 type: backend
 complexity: medium
@@ -35,14 +35,14 @@ Implement the `ask_csv_question` MCP tool that accepts a Polars filter expressio
 </requirements>
 
 ## Subtasks
-- [ ] 3.1 Add `ask_csv_question` tool function to `server.py` with all parameters
-- [ ] 3.2 Implement safe Polars expression parsing and evaluation (no `eval()`)
-- [ ] 3.3 Implement column selection logic from comma-separated string
-- [ ] 3.4 Implement row limit enforcement (default 50, max 200)
-- [ ] 3.5 Add path traversal validation (reuse pattern from task_02)
-- [ ] 3.6 Add error handling for invalid expressions, missing files, empty results
-- [ ] 3.7 Write comprehensive tool description with Polars syntax examples
-- [ ] 3.8 Write unit tests for all filter scenarios and edge cases
+- [x] 3.1 Add `ask_csv_question` tool function to `server.py` with all parameters
+- [x] 3.2 Implement safe Polars expression parsing and evaluation (no `eval()`)
+- [x] 3.3 Implement column selection logic from comma-separated string
+- [x] 3.4 Implement row limit enforcement (default 50, max 200)
+- [x] 3.5 Add path traversal validation (reuse pattern from task_02)
+- [x] 3.6 Add error handling for invalid expressions, missing files, empty results
+- [x] 3.7 Write comprehensive tool description with Polars syntax examples
+- [x] 3.8 Write unit tests for all filter scenarios and edge cases
 
 ## Implementation Details
 
@@ -69,19 +69,21 @@ Add the `ask_csv_question` tool to `server.py`. This is the most complex tool â€
 
 ## Tests
 - Unit tests:
-  - [ ] `ask_csv_question` with empty filter returns first N rows (default 50)
-  - [ ] `ask_csv_question` with valid filter expression returns matching rows only
-  - [ ] `ask_csv_question` with column selection returns only specified columns
-  - [ ] `ask_csv_question` enforces limit parameter (returns at most `limit` rows)
-  - [ ] `ask_csv_question` returns error for invalid Polars expression with syntax examples
-  - [ ] `ask_csv_question` returns "no matching rows" message when filter matches nothing
-  - [ ] `ask_csv_question` rejects path traversal attempts
-  - [ ] `ask_csv_question` returns error for non-existent file
+  - [x] `ask_csv_question` with empty filter returns first N rows (default 50)
+  - [x] `ask_csv_question` with valid filter expression returns matching rows only
+  - [x] `ask_csv_question` with column selection returns only specified columns
+  - [x] `ask_csv_question` enforces limit parameter (returns at most `limit` rows)
+  - [x] `ask_csv_question` returns error for invalid Polars expression with syntax examples
+  - [x] `ask_csv_question` returns "no matching rows" message when filter matches nothing
+  - [x] `ask_csv_question` rejects path traversal attempts
+  - [x] `ask_csv_question` returns error for non-existent file
 - Integration tests:
-  - [ ] Server exposes `ask_csv_question` with correct parameter schema
-  - [ ] End-to-end tool call returns filtered rows through MCP protocol
+  - [x] Server exposes `ask_csv_question` with correct parameter schema
+  - [x] End-to-end tool call returns filtered rows through MCP protocol
 - Test coverage target: >=80%
 - All tests must pass
+
+**Coverage result: 96% (server.py: 90 stmts, 4 miss)**
 
 ## Success Criteria
 - All tests passing

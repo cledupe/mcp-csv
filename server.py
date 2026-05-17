@@ -9,7 +9,11 @@ from mcp.server.fastmcp import FastMCP
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-mcp = FastMCP("csv-faq")
+mcp = FastMCP(
+    "csv-faq",
+    host=os.environ.get("FASTMCP_HOST", "127.0.0.1"),
+    port=int(os.environ.get("FASTMCP_PORT", "8000")),
+)
 
 CSV_DIR = Path(os.environ.get("CSV_DIR", "./data")).resolve()
 

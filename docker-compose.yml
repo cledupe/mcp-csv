@@ -6,6 +6,8 @@ services:
     environment:
       - CSV_DIR=/data
       - MCP_TRANSPORT=http
+      - FASTMCP_HOST=0.0.0.0
+      - FASTMCP_PORT=8000
     ports:
       - "8000:8000"
     stdin_open: true

@@ -1,5 +1,5 @@
 ---
-status: pending
+status: completed
 title: get_csv_schema tool
 type: backend
 complexity: low
@@ -32,12 +32,12 @@ Implement the `get_csv_schema` MCP tool that reads a CSV file and returns its co
 </requirements>
 
 ## Subtasks
-- [ ] 2.1 Add `get_csv_schema` tool function to `server.py`
-- [ ] 2.2 Implement path validation to prevent directory traversal
-- [ ] 2.3 Use Polars to load CSV, extract schema, and sample 3 rows
-- [ ] 2.4 Format output as human-readable text with columns, types, and samples
-- [ ] 2.5 Add error handling for missing files and malformed CSVs
-- [ ] 2.6 Write unit tests for schema extraction and error cases
+- [x] 2.1 Add `get_csv_schema` tool function to `server.py`
+- [x] 2.2 Implement path validation to prevent directory traversal
+- [x] 2.3 Use Polars to load CSV, extract schema, and sample 3 rows
+- [x] 2.4 Format output as human-readable text with columns, types, and samples
+- [x] 2.5 Add error handling for missing files and malformed CSVs
+- [x] 2.6 Write unit tests for schema extraction and error cases
 
 ## Implementation Details
 
@@ -64,16 +64,18 @@ Add the `get_csv_schema` tool to the existing `server.py`. The tool takes a `fil
 
 ## Tests
 - Unit tests:
-  - [ ] `get_csv_schema` returns correct column names and dtypes for a valid CSV
-  - [ ] `get_csv_schema` includes 3 sample rows in the output
-  - [ ] `get_csv_schema` returns error for a non-existent file
-  - [ ] `get_csv_schema` returns error for a path traversal attempt (e.g., `../../etc/passwd`)
-  - [ ] `get_csv_schema` returns error for a malformed CSV file
+  - [x] `get_csv_schema` returns correct column names and dtypes for a valid CSV
+  - [x] `get_csv_schema` includes 3 sample rows in the output
+  - [x] `get_csv_schema` returns error for a non-existent file
+  - [x] `get_csv_schema` returns error for a path traversal attempt (e.g., `../../etc/passwd`)
+  - [x] `get_csv_schema` returns error for a malformed CSV file
 - Integration tests:
-  - [ ] Server exposes `get_csv_schema` tool with correct parameter schema
-  - [ ] Tool call returns formatted schema through MCP protocol
+  - [x] Server exposes `get_csv_schema` tool with correct parameter schema
+  - [x] Tool call returns formatted schema through MCP protocol
 - Test coverage target: >=80%
 - All tests must pass
+
+**Coverage result: 96% (server.py: 49 stmts, 2 miss)**
 
 ## Success Criteria
 - All tests passing

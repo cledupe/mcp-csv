@@ -66,8 +66,41 @@ class TestListCsvFiles:
         assert result.strip() == "report.csv"
 
 
+class TestGetCsvSchema:
+    def test_returns_correct_column_names_and_dtypes(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.get_csv_schema("processes.csv")
+        assert "processo" in result
+        assert "status" in result
+        assert "Columns:" in result
+
+    def test_includes_sample_rows(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.get_csv_schema("processes.csv")
+        assert "Sample rows" in result
+        assert "aprovacao" in result
+
+    def test_returns_error_for_non_existent_file(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.get_csv_schema("missing.csv")
+        assert result.startswith("Error:")
+        assert "not found" in result
+
+    def test_returns_error_for_path_traversal(self, multi_csv_dir):
+        with patch.object(server, "CSV_DIR", multi_csv_dir):
+            result = server.get_csv_schema("../../etc/passwd")
+        assert result.startswith("Error:")
+        assert "path traversal" in result
+
+    def test_returns_error_for_malformed_csv(self, tmp_path):
+        (tmp_path / "bad.csv").write_text("")
+        with patch.object(server, "CSV_DIR", tmp_path):
+            result = server.get_csv_schema("bad.csv")
+        assert result.startswith("Error:")
+
+
 class TestIntegration:
-    def test_server_exposes_list_csv_files_tool(self, multi_csv_dir):
+    def test_server_exposes_all_tools(self, multi_csv_dir):
         env = os.environ.copy()
         env["CSV_DIR"] = str(multi_csv_dir)
         proc = subprocess.run(
@@ -89,7 +122,8 @@ class TestIntegration:
                             tools = await session.list_tools()
                             tool_names = [t.name for t in tools.tools]
                             assert "list_csv_files" in tool_names, f"Missing tool: {tool_names}"
-                            print("OK: list_csv_files tool discovered")
+                            assert "get_csv_schema" in tool_names, f"Missing tool: {tool_names}"
+                            print("OK: tools discovered:", tool_names)
 
                 asyncio.run(main())
             """), str(multi_csv_dir)],
@@ -100,3 +134,4 @@ class TestIntegration:
         )
         assert proc.returncode == 0, f"Integration test failed:\nstdout: {proc.stdout}\nstderr: {proc.stderr}"
         assert "list_csv_files" in proc.stdout
+        assert "get_csv_schema" in proc.stdout

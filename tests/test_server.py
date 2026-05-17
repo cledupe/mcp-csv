@@ -192,6 +192,8 @@ class TestDockerConfig:
         assert "volumes" in service
         assert any("/data" in v for v in service["volumes"])
         assert "CSV_DIR=/data" in service["environment"]
+        assert "MCP_TRANSPORT=http" in service["environment"]
+        assert "8000:8000" in service["ports"]
         assert service.get("stdin_open") is True
         assert service.get("tty") is True
 

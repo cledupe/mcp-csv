@@ -5,5 +5,8 @@ services:
       - ./data:/data:ro
     environment:
       - CSV_DIR=/data
+      - MCP_TRANSPORT=http
+    ports:
+      - "8000:8000"
     stdin_open: true
     tty: true

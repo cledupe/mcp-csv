@@ -176,4 +176,8 @@ def ask_csv_question(
 
 
 if __name__ == "__main__":
-    mcp.run()
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport == "http":
+        mcp.run(transport="streamable-http")
+    else:
+        mcp.run()
